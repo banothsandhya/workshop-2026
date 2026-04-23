@@ -2,101 +2,574 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Simple Weather App</title>
+  <title>Weather App</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(to right, #4facfe, #00f2fe);
-      color: #fff;
-      text-align: center;
-      padding: 50px;
-    }
-
-    .app {
-      max-width: 400px;
-      margin: auto;
-      background: rgba(0,0,0,0.3);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       padding: 20px;
-      border-radius: 12px;
     }
 
-    input {
-      padding: 10px;
-      width: 70%;
-      border: none;
-      border-radius: 8px;
-      margin-bottom: 10px;
+    .container {
+      width: 100%;
+      max-width: 1000px;
     }
 
-    button {
-      padding: 10px 15px;
+    .weather-card {
+      background: linear-gradient(135deg, #6b9fd9 0%, #5280c9 50%, #4a7ac0 100%);
+      border-radius: 25px;
+      padding: 50px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Wave pattern at bottom */
+    .wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,64 Q150,40 300,64 T600,64 T900,64 T1200,64 L1200,120 L0,120 Z" fill="rgba(255,255,255,0.15)"/></svg>') repeat-x;
+      background-size: 300px 80px;
+      background-position: 0 0;
+      animation: wave 8s linear infinite;
+    }
+
+    @keyframes wave {
+      0% { background-position: 0 0; }
+      100% { background-position: 300px 0; }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      color: white;
+      font-size: 14px;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 18px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .search-box input {
+      padding: 12px 20px;
       border: none;
-      border-radius: 8px;
-      background: #ffcc00;
-      cursor: pointer;
+      border-radius: 20px;
+      width: 300px;
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+      font-size: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .search-box button {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 20px;
+      background: #ffd54f;
+      color: #333;
       font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
     }
 
-    .weather {
+    .search-box button:hover {
+      background: #ffcc00;
+      transform: scale(1.05);
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 40px;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 40px;
+    }
+
+    .left-panel {
+      color: white;
+    }
+
+    .weather-title {
+      font-size: 60px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      line-height: 1;
+    }
+
+    .weather-subtitle {
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 30px;
+      font-weight: 300;
+    }
+
+    .weather-description {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .detail-item {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 12px 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .detail-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .center-panel {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 280px;
+    }
+
+    .cloud-container {
+      position: relative;
+      width: 240px;
+      height: 150px;
+    }
+
+    .cloud {
+      position: absolute;
+      width: 180px;
+      height: 70px;
+      background: white;
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      top: 30px;
+      left: 30px;
+    }
+
+    .cloud::before {
+      content: '';
+      position: absolute;
+      top: -25px;
+      left: 15px;
+      width: 70px;
+      height: 70px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .cloud::after {
+      content: '';
+      position: absolute;
+      top: -35px;
+      right: 15px;
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .temperature {
+      position: absolute;
+      bottom: 20px;
+      right: 10px;
+      font-size: 64px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .right-panel {
+      color: white;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 14px 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .info-label {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 11px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-value {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .bottom-section {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
       margin-top: 20px;
     }
 
-    .temp {
-      font-size: 2em;
-      font-weight: bold;
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+      color: white;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .weather-title {
+        font-size: 40px;
+      }
+
+      .weather-card {
+        padding: 25px;
+      }
+
+      .search-box input {
+        width: 100%;
+      }
+
+      .bottom-section {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="app">
-    <h2>🌤 Weather App</h2>
+  <div class="container">
+    <div class="weather-card">
+      <div class="header">
+        <div style="font-size: 16px; font-weight: 600;">Weather</div>
+        <div class="header-right">
+          <span>🔔</span>
+          <span>⚙️</span>
+        </div>
+      </div>
 
-    <input type="text" id="city" placeholder="Enter city name">
-    <br>
-    <button onclick="getWeather()">Get Weather</button>
+      <div class="search-box">
+        <input type="text" id="city" placeholder="Enter city name...">
+        <button onclick="getWeather()">Search</button>
+      </div>
 
-    <div class="weather" id="weatherResult"></div>
+      <div class="main-content">
+        <div class="left-panel">
+          <div class="weather-description" id="description">Stormy</div>
+          <div class="weather-title" id="condition">Stormy</div>
+          <div class="weather-subtitle" id="subtitle">with Heavy Rain</div>
+
+          <div class="details-grid">
+            <div class="detail-item">
+              <div class="detail-label">Humidity</div>
+              <div class="detail-value" id="humidity">85%</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Wind</div>
+              <div class="detail-value" id="windSpeed">28 km/h</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Pressure</div>
+              <div class="detail-value" id="pressure">1010 mb</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Visibility</div>
+              <div class="detail-value" id="visibility">8 km</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="center-panel">
+          <div class="cloud-container">
+            <div class="cloud"></div>
+            <div class="temperature" id="temperature">27°</div>
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <div class="info-box">
+            <div class="info-label">Location</div>
+            <div class="info-value" id="location">London, UK</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Feels Like</div>
+            <div class="info-value" id="feelsLike">22°C</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Max Temp</div>
+            <div class="info-value" id="maxTemp">30°C</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Min Temp</div>
+            <div class="info-value" id="minTemp">18°C</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-section">
+        <div class="stat-box">
+          <div class="stat-label">UV Index</div>
+          <div class="stat-value" id="uvIndex">3</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Dew Point</div>
+          <div class="stat-value" id="dewPoint">15°C</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Rain Chance</div>
+          <div class="stat-value" id="rainChance">80%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Sunrise</div>
+          <div class="stat-value" id="sunrise">6:20 AM</div>
+        </div>
+      </div>
+
+      <div class="wave"></div>
+    </div>
   </div>
 
   <script>
-    const apiKey = "YOUR_API_KEY_HERE";
+    // Mock weather data for different cities
+    const mockWeatherData = {
+      'london': {
+        location: 'London, UK',
+        condition: 'Stormy',
+        subtitle: 'with Heavy Rain',
+        temperature: 27,
+        humidity: 85,
+        windSpeed: 28,
+        pressure: 1010,
+        visibility: 8,
+        feelsLike: 22,
+        maxTemp: 30,
+        minTemp: 18,
+        uvIndex: 3,
+        dewPoint: 15,
+        rainChance: 80,
+        sunrise: '6:20 AM'
+      },
+      'paris': {
+        location: 'Paris, France',
+        condition: 'Cloudy',
+        subtitle: 'with Occasional Rain',
+        temperature: 18,
+        humidity: 72,
+        windSpeed: 15,
+        pressure: 1013,
+        visibility: 10,
+        feelsLike: 16,
+        maxTemp: 22,
+        minTemp: 14,
+        uvIndex: 2,
+        dewPoint: 12,
+        rainChance: 50,
+        sunrise: '6:35 AM'
+      },
+      'tokyo': {
+        location: 'Tokyo, Japan',
+        condition: 'Sunny',
+        subtitle: 'Clear skies',
+        temperature: 24,
+        humidity: 60,
+        windSpeed: 10,
+        pressure: 1015,
+        visibility: 12,
+        feelsLike: 24,
+        maxTemp: 28,
+        minTemp: 19,
+        uvIndex: 6,
+        dewPoint: 14,
+        rainChance: 10,
+        sunrise: '5:45 AM'
+      },
+      'new york': {
+        location: 'New York, USA',
+        condition: 'Partly Cloudy',
+        subtitle: 'with Light Breeze',
+        temperature: 22,
+        humidity: 65,
+        windSpeed: 12,
+        pressure: 1012,
+        visibility: 11,
+        feelsLike: 21,
+        maxTemp: 26,
+        minTemp: 18,
+        uvIndex: 4,
+        dewPoint: 13,
+        rainChance: 20,
+        sunrise: '6:10 AM'
+      },
+      'dubai': {
+        location: 'Dubai, UAE',
+        condition: 'Very Hot',
+        subtitle: 'Clear and sunny',
+        temperature: 42,
+        humidity: 30,
+        windSpeed: 18,
+        pressure: 1005,
+        visibility: 15,
+        feelsLike: 45,
+        maxTemp: 45,
+        minTemp: 35,
+        uvIndex: 8,
+        dewPoint: 10,
+        rainChance: 5,
+        sunrise: '5:55 AM'
+      },
+      'sydney': {
+        location: 'Sydney, Australia',
+        condition: 'Rainy',
+        subtitle: 'Heavy Showers',
+        temperature: 19,
+        humidity: 80,
+        windSpeed: 25,
+        pressure: 1008,
+        visibility: 7,
+        feelsLike: 17,
+        maxTemp: 23,
+        minTemp: 16,
+        uvIndex: 2,
+        dewPoint: 16,
+        rainChance: 90,
+        sunrise: '7:30 AM'
+      }
+    };
 
-    async function getWeather() {
-      const city = document.getElementById("city").value;
+    function getWeather() {
+      const city = document.getElementById("city").value.toLowerCase().trim();
 
       if (!city) {
         alert("Please enter a city name");
         return;
       }
 
-      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+      // Check if city exists in mock data
+      let weatherData = mockWeatherData[city];
 
-      try {
-        const response = await fetch(url);
-        const data = await response.json();
-
-        if (data.cod !== 200) {
-          document.getElementById("weatherResult").innerHTML = `<p>${data.message}</p>`;
-          return;
-        }
-
-        const weatherHTML = `
-          <h3>${data.name}, ${data.sys.country}</h3>
-          <div class="temp">${data.main.temp}°C</div>
-          <p>${data.weather[0].main} - ${data.weather[0].description}</p>
-          <p>Humidity: ${data.main.humidity}%</p>
-          <p>Wind: ${data.wind.speed} m/s</p>
-        `;
-
-        document.getElementById("weatherResult").innerHTML = weatherHTML;
-
-      } catch (error) {
-        document.getElementById("weatherResult").innerHTML = "<p>Error fetching data</p>";
+      if (!weatherData) {
+        // If not found, show a list of available cities
+        alert("City not found. Available cities:\n- London\n- Paris\n- Tokyo\n- New York\n- Dubai\n- Sydney");
+        return;
       }
+
+      // Update the UI with the weather data
+      updateWeatherUI(weatherData);
     }
+
+    function updateWeatherUI(data) {
+      document.getElementById("location").textContent = data.location;
+      document.getElementById("temperature").textContent = `${data.temperature}°`;
+      document.getElementById("condition").textContent = data.condition;
+      document.getElementById("subtitle").textContent = data.subtitle;
+      document.getElementById("description").textContent = data.condition;
+      
+      document.getElementById("humidity").textContent = `${data.humidity}%`;
+      document.getElementById("windSpeed").textContent = `${data.windSpeed} km/h`;
+      document.getElementById("pressure").textContent = `${data.pressure} mb`;
+      document.getElementById("visibility").textContent = `${data.visibility} km`;
+      
+      document.getElementById("feelsLike").textContent = `${data.feelsLike}°C`;
+      document.getElementById("maxTemp").textContent = `${data.maxTemp}°C`;
+      document.getElementById("minTemp").textContent = `${data.minTemp}°C`;
+      
+      document.getElementById("uvIndex").textContent = data.uvIndex;
+      document.getElementById("dewPoint").textContent = `${data.dewPoint}°C`;
+      document.getElementById("rainChance").textContent = `${data.rainChance}%`;
+      document.getElementById("sunrise").textContent = data.sunrise;
+    }
+
+    // Load default weather on page load
+    window.addEventListener('load', function() {
+      document.getElementById("city").value = "London";
+      updateWeatherUI(mockWeatherData['london']);
+    });
+
+    // Allow Enter key to search
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById("city").addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          getWeather();
+        }
+      });
+    });
   </script>
 
 </body>
